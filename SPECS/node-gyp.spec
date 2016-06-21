@@ -5,7 +5,7 @@
 
 Name:       %{?scl_prefix}node-gyp
 Version:    3.3.1
-Release:    3%{?dist}
+Release:    4%{?dist}
 Summary:    Node.js native addon build tool
 License:    MIT
 URL:        https://github.com/TooTallNate/node-gyp
@@ -16,11 +16,14 @@ ExclusiveArch: %{nodejs_arches} noarch
 
 # These patches are Fedora-specific for the moment, although I'd like to find
 # a way to support this kind of stuff upstream.
-Patch1:     node-gyp-addon-gypi.patch
+#Patch1:     node-gyp-addon-gypi.patch
 # use RPM installed headers by default instead of downloading a source tree
 # for the currently running node version
 #use gyp from scl
-Patch2:    node-gyp-use-system-gyp.patch
+#Patch2:    node-gyp-use-system-gyp.patch
+
+# Merged previous patches into one
+Patch3:     node-gyp-system-stuff.patch
 
 BuildRequires:  %{?scl_prefix}nodejs-devel
 
@@ -43,8 +46,9 @@ program which is removed for node v0.8.
 %prep
 %setup -q -n package
 
-%patch2 -p1
-%patch1 -p1
+#%patch2 -p1
+#%patch1 -p1
+%patch3 -p1
 
 %nodejs_fixdep minimatch 3.x
 %nodejs_fixdep --caret
@@ -67,17 +71,18 @@ cp -p %{SOURCE1} %{buildroot}%{nodejs_sitelib}/node-gyp/addon-rpm.gypi
 mkdir -p %{buildroot}%{_bindir}
 ln -sf ../lib/node_modules/node-gyp/bin/node-gyp.js %{buildroot}%{_bindir}/node-gyp
 
-sed -i 's|argv.push('--no-parallel')|// argv.push('--no-parallel')|' %{buildroot}%{nodejs_sitelib}/node-gyp/lib/configure.js
-
 %nodejs_symlink_deps
 
 %files
-%defattr(-,root,root,-)
 %{nodejs_sitelib}/node-gyp
 %{_bindir}/node-gyp
 %doc README.md LICENSE
 
 %changelog
+* Fri Jun 10 2016 Zuzana Svetlikova <zsvetlik@redhat.com> - 3.3.1-4
+- Resolves: #1343976
+- Merge patches into one
+
 * Fri Apr 08 2016 Zuzana Svetlikova <zsvetlik@redhat.com> - 3.3.1-3
 - Fix dependencies
 
